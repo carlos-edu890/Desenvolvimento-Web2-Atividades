@@ -13,6 +13,7 @@ import br.com.imobiliaria.api.domain.model.Cliente;
 import br.com.imobiliaria.api.domain.model.Imovel;
 import br.com.imobiliaria.api.domain.model.Locacao;
 import br.com.imobiliaria.api.domain.repository.LocacaoRepository;
+import br.com.imobiliaria.api.domain.service.conversoes.LocacaoConversaoService;
 
 @Service
 public class LocacaoService {
@@ -20,24 +21,24 @@ public class LocacaoService {
     private final LocacaoRepository locacaoRepository;
     private final ClienteService clienteService;
     private final ImovelService imovelService;
-    private final ConversaoService conversaoService;
+    private final LocacaoConversaoService locacaoConversaoService;
 
     public LocacaoService(LocacaoRepository locacaoRepository,
                           ClienteService clienteService,
                           ImovelService imovelService,
-                          ConversaoService conversaoService) {
+                          LocacaoConversaoService locacaoConversaoService) {
         this.locacaoRepository = locacaoRepository;
         this.clienteService = clienteService;
         this.imovelService = imovelService;
-        this.conversaoService = conversaoService;
+        this.locacaoConversaoService = locacaoConversaoService;
     }
 
     public List<LocacaoResponse> listar() {
-        return conversaoService.toLocacaoResponseList(locacaoRepository.findAll());
+        return locacaoConversaoService.toResponseList(locacaoRepository.findAll());
     }
 
     public LocacaoResponse buscarPorId(Integer id) {
-        return conversaoService.toLocacaoResponse(buscarEntidadePorId(id));
+        return locacaoConversaoService.toResponse(buscarEntidadePorId(id));
     }
 
     public Locacao buscarEntidadePorId(Integer id) {
@@ -57,18 +58,18 @@ public class LocacaoService {
         Imovel imovel = imovelService.buscarEntidadePorEndereco(locacaoRequest.getImovel().getEndereco());
         Cliente inquilino = clienteService.buscarEntidadePorCpf(locacaoRequest.getInquilino().getCpf());
 
-        Locacao locacao = conversaoService.toLocacaoEntity(locacaoRequest);
+        Locacao locacao = locacaoConversaoService.toEntity(locacaoRequest);
         locacao.setImovel(imovel);
         locacao.setInquilino(inquilino);
 
         Locacao salva = locacaoRepository.save(locacao);
-        return conversaoService.toLocacaoResponse(salva);
+        return locacaoConversaoService.toResponse(salva);
     }
 
     @Transactional
     public Locacao salvar(LocacaoDTO locacaoDTO) {
         locacaoDTO = associarEntidadesExistentes(locacaoDTO);
-        Locacao locacao = conversaoService.toLocacaoEntityFromDTO(locacaoDTO);
+        Locacao locacao = locacaoConversaoService.toEntityFromDTO(locacaoDTO);
         return locacaoRepository.save(locacao);
     }
 
@@ -97,7 +98,7 @@ public class LocacaoService {
         locacaoExistente.setObs(locacaoRequest.getObs());
 
         Locacao atualizada = locacaoRepository.save(locacaoExistente);
-        return conversaoService.toLocacaoResponse(atualizada);
+        return locacaoConversaoService.toResponse(atualizada);
     }
 
     @Transactional

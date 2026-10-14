@@ -11,24 +11,25 @@ import br.com.imobiliaria.api.api.dto.response.ClienteResponse;
 import br.com.imobiliaria.api.domain.exception.EntidadeNaoEncontradaException;
 import br.com.imobiliaria.api.domain.model.Cliente;
 import br.com.imobiliaria.api.domain.repository.ClienteRepository;
+import br.com.imobiliaria.api.domain.service.conversoes.ClienteConversaoService;
 
 @Service
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
-    private final ConversaoService conversaoService;
+    private final ClienteConversaoService clienteConversaoService;
 
-    public ClienteService(ClienteRepository clienteRepository, ConversaoService conversaoService) {
+    public ClienteService(ClienteRepository clienteRepository, ClienteConversaoService clienteConversaoService) {
         this.clienteRepository = clienteRepository;
-        this.conversaoService = conversaoService;
+        this.clienteConversaoService = clienteConversaoService;
     }
 
     public List<ClienteResponse> listar() {
-        return conversaoService.toClienteResponseList(clienteRepository.findAll());
+        return clienteConversaoService.toResponseList(clienteRepository.findAll());
     }
 
     public ClienteResponse buscarPorId(Integer id) {
-        return conversaoService.toClienteResponse(buscarEntidadePorId(id));
+        return clienteConversaoService.toResponse(buscarEntidadePorId(id));
     }
 
     public Cliente buscarEntidadePorId(Integer id) {
@@ -38,7 +39,7 @@ public class ClienteService {
 
     public ClienteDTO buscarPorCpf(String cpf) {
         Cliente cliente = buscarEntidadePorCpf(cpf);
-        return conversaoService.toClienteDTO(cliente);
+        return clienteConversaoService.toDTO(cliente);
     }
 
     public Cliente buscarEntidadePorCpf(String cpf) {
@@ -48,14 +49,14 @@ public class ClienteService {
 
     @Transactional
     public ClienteResponse salvar(ClienteRequest clienteRequest) {
-        Cliente cliente = conversaoService.toClienteEntity(clienteRequest);
+        Cliente cliente = clienteConversaoService.toEntity(clienteRequest);
         Cliente salvo = clienteRepository.save(cliente);
-        return conversaoService.toClienteResponse(salvo);
+        return clienteConversaoService.toResponse(salvo);
     }
 
     @Transactional
     public Cliente salvar(ClienteDTO clienteDTO) {
-        Cliente cliente = conversaoService.toClienteEntityFromDTO(clienteDTO);
+        Cliente cliente = clienteConversaoService.toEntityFromDTO(clienteDTO);
         return clienteRepository.save(cliente);
     }
 
@@ -68,7 +69,7 @@ public class ClienteService {
         clienteExistente.setEmail(clienteRequest.getEmail());
         clienteExistente.setDtNascimento(clienteRequest.getDtNascimento());
         Cliente atualizado = clienteRepository.save(clienteExistente);
-        return conversaoService.toClienteResponse(atualizado);
+        return clienteConversaoService.toResponse(atualizado);
     }
 
     @Transactional
@@ -88,6 +89,6 @@ public class ClienteService {
     }
 
     public Cliente toEntityFromDTO(ClienteDTO clienteDTO) {
-        return conversaoService.toClienteEntityFromDTO(clienteDTO);
+        return clienteConversaoService.toEntityFromDTO(clienteDTO);
     }
 }

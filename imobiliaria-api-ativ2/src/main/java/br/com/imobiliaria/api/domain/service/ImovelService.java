@@ -11,24 +11,25 @@ import br.com.imobiliaria.api.api.dto.response.ImovelResponse;
 import br.com.imobiliaria.api.domain.exception.EntidadeNaoEncontradaException;
 import br.com.imobiliaria.api.domain.model.Imovel;
 import br.com.imobiliaria.api.domain.repository.ImovelRepository;
+import br.com.imobiliaria.api.domain.service.conversoes.ImovelConversaoService;
 
 @Service
 public class ImovelService {
 
     private final ImovelRepository imovelRepository;
-    private final ConversaoService conversaoService;
+    private final ImovelConversaoService imovelConversaoService;
 
-    public ImovelService(ImovelRepository imovelRepository, ConversaoService conversaoService) {
+    public ImovelService(ImovelRepository imovelRepository, ImovelConversaoService imovelConversaoService) {
         this.imovelRepository = imovelRepository;
-        this.conversaoService = conversaoService;
+        this.imovelConversaoService = imovelConversaoService;
     }
 
     public List<ImovelResponse> listar() {
-        return conversaoService.toImovelResponseList(imovelRepository.findAll());
+        return imovelConversaoService.toResponseList(imovelRepository.findAll());
     }
 
     public ImovelResponse buscarPorId(Integer id) {
-        return conversaoService.toImovelResponse(buscarEntidadePorId(id));
+        return imovelConversaoService.toResponse(buscarEntidadePorId(id));
     }
 
     public Imovel buscarEntidadePorId(Integer id) {
@@ -38,7 +39,7 @@ public class ImovelService {
 
     public ImovelDTO buscarPorEndereco(ImovelDTO imovelDTO) {
         Imovel imovel = buscarEntidadePorEndereco(imovelDTO.getEndereco());
-        return conversaoService.toImovelDTO(imovel);
+        return imovelConversaoService.toDTO(imovel);
     }
 
     public Imovel buscarEntidadePorEndereco(String endereco) {
@@ -48,14 +49,14 @@ public class ImovelService {
 
     @Transactional
     public ImovelResponse salvar(ImovelRequest imovelRequest) {
-        Imovel imovel = conversaoService.toImovelEntity(imovelRequest);
+        Imovel imovel = imovelConversaoService.toEntity(imovelRequest);
         Imovel salvo = imovelRepository.save(imovel);
-        return conversaoService.toImovelResponse(salvo);
+        return imovelConversaoService.toResponse(salvo);
     }
 
     @Transactional
     public Imovel salvar(ImovelDTO imovelDTO) {
-        Imovel imovel = conversaoService.toImovelEntityFromDTO(imovelDTO);
+        Imovel imovel = imovelConversaoService.toEntityFromDTO(imovelDTO);
         return imovelRepository.save(imovel);
     }
 
@@ -73,7 +74,7 @@ public class ImovelService {
         imovelExistente.setObs(imovelRequest.getObs());
 
         Imovel atualizado = imovelRepository.save(imovelExistente);
-        return conversaoService.toImovelResponse(atualizado);
+        return imovelConversaoService.toResponse(atualizado);
     }
 
     @Transactional
@@ -93,6 +94,6 @@ public class ImovelService {
     }
 
     public Imovel toEntityFromDTO(ImovelDTO imovelDTO) {
-        return conversaoService.toImovelEntityFromDTO(imovelDTO);
+        return imovelConversaoService.toEntityFromDTO(imovelDTO);
     }
 }
