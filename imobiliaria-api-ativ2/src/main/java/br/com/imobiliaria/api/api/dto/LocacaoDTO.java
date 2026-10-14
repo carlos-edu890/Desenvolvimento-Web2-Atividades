@@ -72,6 +72,34 @@ public class LocacaoDTO {
         this.inquilino = inquilino;
     }
 
+    public void setAtivo(Boolean ativo) {
+        this.ativo = ativo;
+    }
+
+    public void setDataFim(LocalDate dataFim) {
+        this.dataFim = dataFim;
+    }
+
+    public void setDataInicio(LocalDate dataInicio) {
+        this.dataInicio = dataInicio;
+    }
+
+    public void setDiaVencimento(Integer diaVencimento) {
+        this.diaVencimento = diaVencimento;
+    }
+
+    public void setPercMulta(BigDecimal percMulta) {
+        this.percMulta = percMulta;
+    }
+
+    public void setValorAluguel(BigDecimal valorAluguel) {
+        this.valorAluguel = valorAluguel;
+    }
+
+    public void setObs(String obs) {
+        this.obs = obs;
+    }
+
     public Integer getId() {
         return this.id;
     }

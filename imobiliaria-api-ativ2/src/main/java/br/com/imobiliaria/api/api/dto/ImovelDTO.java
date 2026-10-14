@@ -45,8 +45,44 @@ public class ImovelDTO {
         this.obs = obs;
     }
 
-    public Integer setId(Integer id) {
-        return this.id = id;
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public void setTipoImovel(String tipoImovel) {
+        this.tipoImovel = tipoImovel;
+    }
+
+    public void setEndereco(String endereco) {
+        this.endereco = endereco;
+    }
+
+    public void setCep(String cep) {
+        this.cep = cep;
+    }
+
+    public void setDormitorios(Integer dormitorios) {
+        this.dormitorios = dormitorios;
+    }
+
+    public void setBanheiros(Integer banheiros) {
+        this.banheiros = banheiros;
+    }
+
+    public void setSuites(Integer suites) {
+        this.suites = suites;
+    }
+
+    public void setMetragem(Integer metragem) {
+        this.metragem = metragem;
+    }
+
+    public void setValorAluguelSug(BigDecimal valorAluguelSug) {
+        this.valorAluguelSug = valorAluguelSug;
+    }
+
+    public void setObs(String obs) {
+        this.obs = obs;
     }
 
     public Integer getId() {

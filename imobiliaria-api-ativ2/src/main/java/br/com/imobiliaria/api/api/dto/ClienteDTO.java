@@ -33,8 +33,28 @@ public class ClienteDTO {
         this.dtNascimento = dtNascimento;
     }
 
-    public Integer setId(Integer id) {
-        return this.id = id;
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public void setNomeCliente(String nomeCliente) {
+        this.nomeCliente = nomeCliente;
+    }
+
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
+    }
+
+    public void setTelefone(String telefone) {
+        this.telefone = telefone;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public void setDtNascimento(LocalDate dtNascimento) {
+        this.dtNascimento = dtNascimento;
     }
 
     public Integer getId() {

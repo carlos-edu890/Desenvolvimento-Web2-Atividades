@@ -9,7 +9,7 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>br.com.imobiliaria</groupId>
-	<artifactId>imobiliaria-api</artifactId>
+	<artifactId>imobiliaria-api-ativ2</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name/>
 	<description/>
