@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.imobiliaria.api.api.dto.ImovelDTO;
-import br.com.imobiliaria.api.domain.model.Imovel;
+import br.com.imobiliaria.api.api.dto.request.ImovelRequest;
+import br.com.imobiliaria.api.api.dto.response.ImovelResponse;
 import br.com.imobiliaria.api.domain.service.ImovelService;
 import jakarta.validation.Valid;
 
@@ -29,29 +29,28 @@ public class ControllerImovel {
     }
 
     @GetMapping
-    public ResponseEntity<List<Imovel>> listar() {
+    public ResponseEntity<List<ImovelResponse>> listar() {
         return ResponseEntity.ok(imovelService.listar());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Imovel> buscarPorId(@PathVariable Integer id) {
+    public ResponseEntity<ImovelResponse> buscarPorId(@PathVariable Integer id) {
         return ResponseEntity.ok(imovelService.buscarPorId(id));
     }
 
     @PostMapping
-    public ResponseEntity<Imovel> criar(@Valid @RequestBody ImovelDTO imovelDTO) {
-        Imovel imovel = imovelService.salvar(imovelDTO);
+    public ResponseEntity<ImovelResponse> criar(@Valid @RequestBody ImovelRequest imovelRequest) {
+        ImovelResponse imovel = imovelService.salvar(imovelRequest);
         return ResponseEntity.created(URI.create("/imoveis/" + imovel.getId())).body(imovel);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Imovel> atualizar(@PathVariable Integer id, @Valid @RequestBody ImovelDTO imovelDTO) {
-        
+    public ResponseEntity<ImovelResponse> atualizar(@PathVariable Integer id, @Valid @RequestBody ImovelRequest imovelRequest) {
         if (!imovelService.existeId(id)) {
             return ResponseEntity.notFound().build();
         }
         
-        Imovel imovel = imovelService.atualizar(id, imovelDTO);
+        ImovelResponse imovel = imovelService.atualizar(id, imovelRequest);
         return ResponseEntity.ok(imovel);
     }
 

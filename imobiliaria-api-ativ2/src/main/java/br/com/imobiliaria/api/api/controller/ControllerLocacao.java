@@ -13,8 +13,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.com.imobiliaria.api.api.dto.LocacaoDTO;
-import br.com.imobiliaria.api.domain.model.Locacao;
+import br.com.imobiliaria.api.api.dto.request.LocacaoRequest;
+import br.com.imobiliaria.api.api.dto.response.LocacaoResponse;
 import br.com.imobiliaria.api.domain.service.LocacaoService;
 import jakarta.validation.Valid;
 
@@ -29,29 +29,28 @@ public class ControllerLocacao {
     }
 
     @GetMapping
-    public ResponseEntity<List<Locacao>> listar() {
+    public ResponseEntity<List<LocacaoResponse>> listar() {
         return ResponseEntity.ok(locacaoService.listar());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Locacao> buscarPorId(@PathVariable Integer id) {
+    public ResponseEntity<LocacaoResponse> buscarPorId(@PathVariable Integer id) {
         return ResponseEntity.ok(locacaoService.buscarPorId(id));
     }
 
     @PostMapping
-    public ResponseEntity<Locacao> criar(@Valid @RequestBody LocacaoDTO locacaoDTO) {
-        Locacao locacao = locacaoService.salvar(locacaoDTO);
+    public ResponseEntity<LocacaoResponse> criar(@Valid @RequestBody LocacaoRequest locacaoRequest) {
+        LocacaoResponse locacao = locacaoService.salvar(locacaoRequest);
         return ResponseEntity.created(URI.create("/locacoes/" + locacao.getId())).body(locacao);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Locacao> atualizar(@PathVariable Integer id, @Valid @RequestBody LocacaoDTO locacaoDTO) {
-        
+    public ResponseEntity<LocacaoResponse> atualizar(@PathVariable Integer id, @Valid @RequestBody LocacaoRequest locacaoRequest) {
         if (!locacaoService.existeId(id)) {
             return ResponseEntity.notFound().build();
         }
         
-        Locacao locacao = locacaoService.atualizar(id, locacaoDTO);
+        LocacaoResponse locacao = locacaoService.atualizar(id, locacaoRequest);
         return ResponseEntity.ok(locacao);
     }
 
