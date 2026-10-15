@@ -13,7 +13,10 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import br.com.imobiliaria.api.api.dto.response.ProblemaResponse;
+import br.com.imobiliaria.api.domain.exception.ConflitoLocacaoException;
 import br.com.imobiliaria.api.domain.exception.EntidadeNaoEncontradaException;
+import br.com.imobiliaria.api.domain.exception.ImovelPossuiLocacoesException;
+import br.com.imobiliaria.api.domain.exception.PeriodoInvalidoException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -23,7 +26,28 @@ public class ApiExceptionHandler {
         return resposta(HttpStatus.NOT_FOUND, e.getMessage(), Map.of());
     }
 
-    @ExceptionHandler({IllegalArgumentException.class})
+    @ExceptionHandler(ConflitoLocacaoException.class)
+    public ResponseEntity<ProblemaResponse> conflitoLocacao(ConflitoLocacaoException e) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        campos.put("periodo", e.getMessage());
+        return resposta(HttpStatus.CONFLICT, e.getMessage(), campos);
+    }
+
+    @ExceptionHandler(ImovelPossuiLocacoesException.class)
+    public ResponseEntity<ProblemaResponse> imovelPossuiLocacoes(ImovelPossuiLocacoesException e) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        campos.put("imovel", e.getMessage());
+        return resposta(HttpStatus.CONFLICT, e.getMessage(), campos);
+    }
+
+    @ExceptionHandler(PeriodoInvalidoException.class)
+    public ResponseEntity<ProblemaResponse> periodoInvalido(PeriodoInvalidoException e) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        campos.put("periodo", e.getMessage());
+        return resposta(HttpStatus.BAD_REQUEST, e.getMessage(), campos);
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ProblemaResponse> negocio(IllegalArgumentException e) {
         Map<String, String> campos = new LinkedHashMap<>();
         String campo = identificarCampo(e.getMessage());
@@ -34,7 +58,6 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemaResponse> validacao(MethodArgumentNotValidException e) {
-
         Map<String, String> campos = new LinkedHashMap<>();
 
         e.getBindingResult().getFieldErrors().forEach(f -> campos.put(f.getField(), f.getDefaultMessage()));
@@ -46,9 +69,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ProblemaResponse> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
-
         Map<String, String> campos = new LinkedHashMap<>();
-
         String detalhe = "O JSON enviado possui erros de sintaxe ou tipos de dados incompatíveis.";
 
         campos.put("json", "Erro de sintaxe no JSON: " + e.getMessage());

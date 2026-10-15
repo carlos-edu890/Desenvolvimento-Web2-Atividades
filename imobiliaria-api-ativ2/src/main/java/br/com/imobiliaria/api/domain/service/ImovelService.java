@@ -1,5 +1,6 @@
 package br.com.imobiliaria.api.domain.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.domain.Pageable;
@@ -10,18 +11,25 @@ import br.com.imobiliaria.api.api.dto.ImovelDTO;
 import br.com.imobiliaria.api.api.dto.request.ImovelRequest;
 import br.com.imobiliaria.api.api.dto.response.ImovelResponse;
 import br.com.imobiliaria.api.domain.exception.EntidadeNaoEncontradaException;
+import br.com.imobiliaria.api.domain.exception.ImovelPossuiLocacoesException;
 import br.com.imobiliaria.api.domain.model.Imovel;
+import br.com.imobiliaria.api.domain.model.Locacao;
 import br.com.imobiliaria.api.domain.repository.ImovelRepository;
+import br.com.imobiliaria.api.domain.repository.LocacaoRepository;
 import br.com.imobiliaria.api.domain.service.conversoes.ImovelConversaoService;
 
 @Service
 public class ImovelService {
 
     private final ImovelRepository imovelRepository;
+    private final LocacaoRepository locacaoRepository;
     private final ImovelConversaoService imovelConversaoService;
 
-    public ImovelService(ImovelRepository imovelRepository, ImovelConversaoService imovelConversaoService) {
+    public ImovelService(ImovelRepository imovelRepository,
+                         LocacaoRepository locacaoRepository,
+                         ImovelConversaoService imovelConversaoService) {
         this.imovelRepository = imovelRepository;
+        this.locacaoRepository = locacaoRepository;
         this.imovelConversaoService = imovelConversaoService;
     }
 
@@ -91,7 +99,14 @@ public class ImovelService {
 
     @Transactional
     public void excluir(Integer id) {
-        imovelRepository.delete(buscarEntidadePorId(id));
+        Imovel imovel = buscarEntidadePorId(id);
+        List<Locacao> ativasOuFuturas = locacaoRepository.findAtivasOuFuturasPorImovel(imovel.getId(), LocalDate.now());
+        if (!ativasOuFuturas.isEmpty()) {
+            throw new ImovelPossuiLocacoesException(
+                "Não é permitido excluir o imóvel de id " + id + ", pois ele possui locações ativas ou futuras cadastradas."
+            );
+        }
+        imovelRepository.delete(imovel);
     }
 
     public boolean existeId(Integer id) {

@@ -37,7 +37,7 @@ public class ControllerImovel {
     }
 
     @GetMapping("/paginado")
-    public ResponseEntity<List<ImovelResponse>> listarPaginado(@RequestParam @DefaultValue(value = "0") int numPagina, @RequestParam @DefaultValue(value = "4") int tamanhoPagina) {
+    public ResponseEntity<List<ImovelResponse>> listarPaginado(@RequestParam(defaultValue = "0") int numPagina, @RequestParam(defaultValue = "4") int tamanhoPagina) {
         if (numPagina < 0 || tamanhoPagina <= 0) {
             return ResponseEntity.badRequest().build();
         }
