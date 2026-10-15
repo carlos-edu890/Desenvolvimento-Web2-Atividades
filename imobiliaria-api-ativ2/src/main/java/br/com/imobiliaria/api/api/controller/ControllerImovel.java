@@ -3,6 +3,8 @@ package br.com.imobiliaria.api.api.controller;
 import java.net.URI;
 import java.util.List;
 
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.com.imobiliaria.api.api.dto.request.ImovelRequest;
@@ -31,6 +34,21 @@ public class ControllerImovel {
     @GetMapping
     public ResponseEntity<List<ImovelResponse>> listar() {
         return ResponseEntity.ok(imovelService.listar());
+    }
+
+    @GetMapping("/paginado")
+    public ResponseEntity<List<ImovelResponse>> listarPaginado(@RequestParam @DefaultValue(value = "0") int numPagina, @RequestParam @DefaultValue(value = "4") int tamanhoPagina) {
+        if (numPagina < 0 || tamanhoPagina <= 0) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        if (tamanhoPagina > 10) {
+            tamanhoPagina = 10;
+        }
+
+        PageRequest pageRequest = PageRequest.of(numPagina, tamanhoPagina);
+
+        return ResponseEntity.ok(imovelService.paginacao(pageRequest));
     }
 
     @GetMapping("/{id}")

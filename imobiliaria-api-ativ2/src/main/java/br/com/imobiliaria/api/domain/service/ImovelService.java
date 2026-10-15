@@ -2,6 +2,7 @@ package br.com.imobiliaria.api.domain.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,10 @@ public class ImovelService {
 
     public List<ImovelResponse> listar() {
         return imovelConversaoService.toResponseList(imovelRepository.findAll());
+    }
+
+    public List<ImovelResponse> paginacao(Pageable pageable) {
+        return imovelConversaoService.toResponseList(imovelRepository.findAll(pageable).getContent());
     }
 
     public ImovelResponse buscarPorId(Integer id) {
