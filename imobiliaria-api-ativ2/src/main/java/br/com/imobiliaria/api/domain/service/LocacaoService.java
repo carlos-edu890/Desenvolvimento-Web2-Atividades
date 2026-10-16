@@ -8,7 +8,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.imobiliaria.api.api.dto.LocacaoDTO;
 import br.com.imobiliaria.api.api.dto.request.LocacaoRequest;
 import br.com.imobiliaria.api.api.dto.response.LocacaoResponse;
 import br.com.imobiliaria.api.domain.exception.ConflitoLocacaoException;
@@ -82,27 +81,6 @@ public class LocacaoService {
     }
 
     @Transactional
-    public Locacao salvar(LocacaoDTO locacaoDTO) {
-        locacaoDTO = associarEntidadesExistentes(locacaoDTO);
-        Imovel imovel = imovelService.buscarEntidadePorEndereco(locacaoDTO.getImovel().getEndereco());
-
-        validarPeriodo(locacaoDTO.getDataInicio(), locacaoDTO.getDataFim());
-
-        boolean ativo = Boolean.TRUE.equals(locacaoDTO.getAtivo());
-        if (ativo) {
-            validarDisponibilidadeImovel(imovel.getId(), locacaoDTO.getDataInicio(), locacaoDTO.getDataFim(), locacaoDTO.getId());
-        }
-
-        BigDecimal valorCalculado = calcularValorTotal(imovel, locacaoDTO.getDataInicio(), locacaoDTO.getDataFim());
-        locacaoDTO.setValorAluguel(valorCalculado);
-
-        Locacao locacao = locacaoConversaoService.toEntityFromDTO(locacaoDTO);
-        locacao.setImovel(imovel);
-        locacao.setValorAluguel(valorCalculado);
-        return locacaoRepository.save(locacao);
-    }
-
-    @Transactional
     public LocacaoResponse atualizar(Integer id, LocacaoRequest locacaoRequest) {
         Locacao locacaoExistente = buscarEntidadePorId(id);
 
@@ -140,14 +118,6 @@ public class LocacaoService {
     }
 
     @Transactional
-    public Locacao atualizar(Integer id, LocacaoDTO locacaoDTO) {
-        buscarEntidadePorId(id);
-        locacaoDTO.setId(id);
-        associarEntidadesExistentes(locacaoDTO);
-        return salvar(locacaoDTO);
-    }
-
-    @Transactional
     public void excluir(Integer id) {
         locacaoRepository.delete(buscarEntidadePorId(id));
     }
@@ -175,19 +145,6 @@ public class LocacaoService {
         }
         long quantidadeDiarias = ChronoUnit.DAYS.between(dataInicio, dataFim);
         return imovel.getValorAluguelSug().multiply(BigDecimal.valueOf(quantidadeDiarias));
-    }
-
-    private LocacaoDTO associarEntidadesExistentes(LocacaoDTO locacaoDTO) {
-        if (locacaoDTO.getImovel() == null) {
-            throw new IllegalArgumentException("O imóvel da locação é obrigatório.");
-        }
-        if (locacaoDTO.getInquilino() == null) {
-            throw new IllegalArgumentException("O inquilino da locação é obrigatório.");
-        }
-
-        locacaoDTO.setImovel(imovelService.buscarPorEndereco(locacaoDTO.getImovel()));
-        locacaoDTO.setInquilino(clienteService.buscarPorCpf(locacaoDTO.getInquilino().getCpf()));
-        return locacaoDTO;
     }
 
     public boolean existeId(Integer id) {

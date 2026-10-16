@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.imobiliaria.api.api.dto.ClienteDTO;
 import br.com.imobiliaria.api.api.dto.request.ClienteRequest;
 import br.com.imobiliaria.api.api.dto.response.ClienteResponse;
 import br.com.imobiliaria.api.domain.exception.EntidadeNaoEncontradaException;
@@ -37,9 +36,9 @@ public class ClienteService {
             new EntidadeNaoEncontradaException("Cliente de id " + id + " nao foi encontrado."));
     }
 
-    public ClienteDTO buscarPorCpf(String cpf) {
+    public ClienteResponse buscarPorCpf(String cpf) {
         Cliente cliente = buscarEntidadePorCpf(cpf);
-        return clienteConversaoService.toDTO(cliente);
+        return clienteConversaoService.toResponse(cliente);
     }
 
     public Cliente buscarEntidadePorCpf(String cpf) {
@@ -55,12 +54,6 @@ public class ClienteService {
     }
 
     @Transactional
-    public Cliente salvar(ClienteDTO clienteDTO) {
-        Cliente cliente = clienteConversaoService.toEntityFromDTO(clienteDTO);
-        return clienteRepository.save(cliente);
-    }
-
-    @Transactional
     public ClienteResponse atualizar(Integer id, ClienteRequest clienteRequest) {
         Cliente clienteExistente = buscarEntidadePorId(id);
         clienteExistente.setNomeCliente(clienteRequest.getNomeCliente());
@@ -73,22 +66,11 @@ public class ClienteService {
     }
 
     @Transactional
-    public Cliente atualizar(Integer id, ClienteDTO clienteDTO) {
-        buscarEntidadePorId(id);
-        clienteDTO.setId(id);
-        return salvar(clienteDTO);
-    }
-
-    @Transactional
     public void excluir(Integer id) {
         clienteRepository.delete(buscarEntidadePorId(id));
     }
 
     public boolean existeId(Integer id) {
         return clienteRepository.existsById(id);
-    }
-
-    public Cliente toEntityFromDTO(ClienteDTO clienteDTO) {
-        return clienteConversaoService.toEntityFromDTO(clienteDTO);
     }
 }

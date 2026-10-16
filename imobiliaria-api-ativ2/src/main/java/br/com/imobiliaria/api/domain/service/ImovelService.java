@@ -3,11 +3,13 @@ package br.com.imobiliaria.api.domain.service;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.imobiliaria.api.api.dto.ImovelDTO;
+import br.com.imobiliaria.api.api.dto.request.ImovelFiltroRequest;
 import br.com.imobiliaria.api.api.dto.request.ImovelRequest;
 import br.com.imobiliaria.api.api.dto.response.ImovelResponse;
 import br.com.imobiliaria.api.domain.exception.EntidadeNaoEncontradaException;
@@ -41,6 +43,23 @@ public class ImovelService {
         return imovelConversaoService.toResponseList(imovelRepository.findAll(pageable).getContent());
     }
 
+    public List<ImovelResponse> pesquisar(ImovelFiltroRequest filtro) {
+        Imovel imovel = imovelConversaoService.toEntity(filtro);
+        if (imovel == null) {
+            imovel = new Imovel();
+        }
+
+        ExampleMatcher matcher = ExampleMatcher.matching()
+                .withIgnoreCase()
+                .withStringMatcher(ExampleMatcher.StringMatcher.CONTAINING);
+
+        Example<Imovel> example = Example.of(imovel, matcher);
+
+        List<Imovel> imoveisEncontrados = imovelRepository.findAll(example);
+
+        return imovelConversaoService.toResponseList(imoveisEncontrados);
+    }
+
     public ImovelResponse buscarPorId(Integer id) {
         return imovelConversaoService.toResponse(buscarEntidadePorId(id));
     }
@@ -50,9 +69,9 @@ public class ImovelService {
             new EntidadeNaoEncontradaException("Imovel de id " + id + " nao foi encontrado."));
     }
 
-    public ImovelDTO buscarPorEndereco(ImovelDTO imovelDTO) {
-        Imovel imovel = buscarEntidadePorEndereco(imovelDTO.getEndereco());
-        return imovelConversaoService.toDTO(imovel);
+    public ImovelResponse buscarPorEndereco(ImovelRequest imovelRequest) {
+        Imovel imovel = buscarEntidadePorEndereco(imovelRequest.getEndereco());
+        return imovelConversaoService.toResponse(imovel);
     }
 
     public Imovel buscarEntidadePorEndereco(String endereco) {
@@ -65,12 +84,6 @@ public class ImovelService {
         Imovel imovel = imovelConversaoService.toEntity(imovelRequest);
         Imovel salvo = imovelRepository.save(imovel);
         return imovelConversaoService.toResponse(salvo);
-    }
-
-    @Transactional
-    public Imovel salvar(ImovelDTO imovelDTO) {
-        Imovel imovel = imovelConversaoService.toEntityFromDTO(imovelDTO);
-        return imovelRepository.save(imovel);
     }
 
     @Transactional
@@ -91,13 +104,6 @@ public class ImovelService {
     }
 
     @Transactional
-    public Imovel atualizar(Integer id, ImovelDTO imovelDTO) {
-        buscarEntidadePorId(id);
-        imovelDTO.setId(id);
-        return salvar(imovelDTO);
-    }
-
-    @Transactional
     public void excluir(Integer id) {
         Imovel imovel = buscarEntidadePorId(id);
         List<Locacao> ativasOuFuturas = locacaoRepository.findAtivasOuFuturasPorImovel(imovel.getId(), LocalDate.now());
@@ -111,9 +117,5 @@ public class ImovelService {
 
     public boolean existeId(Integer id) {
         return imovelRepository.existsById(id);
-    }
-
-    public Imovel toEntityFromDTO(ImovelDTO imovelDTO) {
-        return imovelConversaoService.toEntityFromDTO(imovelDTO);
     }
 }

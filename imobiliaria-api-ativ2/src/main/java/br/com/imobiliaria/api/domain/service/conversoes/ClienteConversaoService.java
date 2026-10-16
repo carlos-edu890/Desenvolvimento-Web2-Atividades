@@ -5,7 +5,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import br.com.imobiliaria.api.api.dto.ClienteDTO;
 import br.com.imobiliaria.api.api.dto.request.ClienteRequest;
 import br.com.imobiliaria.api.api.dto.response.ClienteResponse;
 import br.com.imobiliaria.api.domain.model.Cliente;
@@ -44,30 +43,6 @@ public class ClienteConversaoService {
     public ClienteRequest toRequest(Cliente cliente) {
         if (cliente == null) return null;
         return new ClienteRequest(
-            cliente.getNomeCliente(),
-            cliente.getCpf(),
-            cliente.getTelefone(),
-            cliente.getEmail(),
-            cliente.getDtNascimento()
-        );
-    }
-
-    public Cliente toEntityFromDTO(ClienteDTO dto) {
-        if (dto == null) return null;
-        return new Cliente(
-            dto.getId(),
-            dto.getNomeCliente(),
-            dto.getCpf(),
-            dto.getTelefone(),
-            dto.getEmail(),
-            dto.getDtNascimento()
-        );
-    }
-
-    public ClienteDTO toDTO(Cliente cliente) {
-        if (cliente == null) return null;
-        return new ClienteDTO(
-            cliente.getId(),
             cliente.getNomeCliente(),
             cliente.getCpf(),
             cliente.getTelefone(),

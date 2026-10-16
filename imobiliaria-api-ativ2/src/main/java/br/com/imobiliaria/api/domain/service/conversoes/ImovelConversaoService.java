@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import br.com.imobiliaria.api.api.dto.ImovelDTO;
+import br.com.imobiliaria.api.api.dto.request.ImovelFiltroRequest;
 import br.com.imobiliaria.api.api.dto.request.ImovelRequest;
 import br.com.imobiliaria.api.api.dto.response.ImovelResponse;
 import br.com.imobiliaria.api.domain.model.Imovel;
@@ -25,6 +25,21 @@ public class ImovelConversaoService {
         imovel.setMetragem(request.getMetragem());
         imovel.setValorAluguelSug(request.getValorAluguelSug());
         imovel.setObs(request.getObs());
+        return imovel;
+    }
+
+    public Imovel toEntity(ImovelFiltroRequest filtro) {
+        if (filtro == null) return null;
+        Imovel imovel = new Imovel();
+        imovel.setTipoImovel(filtro.getTipoImovel());
+        imovel.setEndereco(filtro.getEndereco());
+        imovel.setCep(filtro.getCep());
+        imovel.setDormitorios(filtro.getDormitorios());
+        imovel.setBanheiros(filtro.getBanheiros());
+        imovel.setSuites(filtro.getSuites());
+        imovel.setMetragem(filtro.getMetragem());
+        imovel.setValorAluguelSug(filtro.getValorAluguelSug());
+        imovel.setObs(filtro.getObs());
         return imovel;
     }
 
@@ -52,38 +67,6 @@ public class ImovelConversaoService {
     public ImovelRequest toRequest(Imovel imovel) {
         if (imovel == null) return null;
         return new ImovelRequest(
-            imovel.getTipoImovel(),
-            imovel.getEndereco(),
-            imovel.getCep(),
-            imovel.getDormitorios(),
-            imovel.getBanheiros(),
-            imovel.getSuites(),
-            imovel.getMetragem(),
-            imovel.getValorAluguelSug(),
-            imovel.getObs()
-        );
-    }
-
-    public Imovel toEntityFromDTO(ImovelDTO dto) {
-        if (dto == null) return null;
-        return new Imovel(
-            dto.getId(),
-            dto.getTipoImovel(),
-            dto.getEndereco(),
-            dto.getCep(),
-            dto.getDormitorios(),
-            dto.getBanheiros(),
-            dto.getSuites(),
-            dto.getMetragem(),
-            dto.getValorAluguelSug(),
-            dto.getObs()
-        );
-    }
-
-    public ImovelDTO toDTO(Imovel imovel) {
-        if (imovel == null) return null;
-        return new ImovelDTO(
-            imovel.getId(),
             imovel.getTipoImovel(),
             imovel.getEndereco(),
             imovel.getCep(),

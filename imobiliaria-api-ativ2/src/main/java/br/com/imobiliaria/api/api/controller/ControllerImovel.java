@@ -3,7 +3,6 @@ package br.com.imobiliaria.api.api.controller;
 import java.net.URI;
 import java.util.List;
 
-import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -16,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.imobiliaria.api.api.dto.request.ImovelFiltroRequest;
 import br.com.imobiliaria.api.api.dto.request.ImovelRequest;
 import br.com.imobiliaria.api.api.dto.response.ImovelResponse;
 import br.com.imobiliaria.api.domain.service.ImovelService;
@@ -34,6 +34,11 @@ public class ControllerImovel {
     @GetMapping
     public ResponseEntity<List<ImovelResponse>> listar() {
         return ResponseEntity.ok(imovelService.listar());
+    }
+
+    @GetMapping("/pesquisa")
+    public ResponseEntity<List<ImovelResponse>> pesquisar(ImovelFiltroRequest filtro) {
+        return ResponseEntity.ok(imovelService.pesquisar(filtro));
     }
 
     @GetMapping("/paginado")

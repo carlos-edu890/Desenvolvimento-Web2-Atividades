@@ -5,7 +5,6 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import br.com.imobiliaria.api.api.dto.LocacaoDTO;
 import br.com.imobiliaria.api.api.dto.request.LocacaoRequest;
 import br.com.imobiliaria.api.api.dto.response.LocacaoResponse;
 import br.com.imobiliaria.api.domain.model.Locacao;
@@ -61,38 +60,6 @@ public class LocacaoConversaoService {
         return new LocacaoRequest(
             imovelConversaoService.toRequest(locacao.getImovel()),
             clienteConversaoService.toRequest(locacao.getInquilino()),
-            locacao.getAtivo(),
-            locacao.getDataFim(),
-            locacao.getDataInicio(),
-            locacao.getDiaVencimento(),
-            locacao.getPercMulta(),
-            locacao.getValorAluguel(),
-            locacao.getObs()
-        );
-    }
-
-    public Locacao toEntityFromDTO(LocacaoDTO dto) {
-        if (dto == null) return null;
-        Locacao locacao = new Locacao();
-        locacao.setId(dto.getId());
-        locacao.setImovel(imovelConversaoService.toEntityFromDTO(dto.getImovel()));
-        locacao.setInquilino(clienteConversaoService.toEntityFromDTO(dto.getInquilino()));
-        locacao.setAtivo(dto.getAtivo());
-        locacao.setDataFim(dto.getDataFim());
-        locacao.setDataInicio(dto.getDataInicio());
-        locacao.setDiaVencimento(dto.getDiaVencimento());
-        locacao.setPercMulta(dto.getPercMulta());
-        locacao.setValorAluguel(dto.getValorAluguel());
-        locacao.setObs(dto.getObs());
-        return locacao;
-    }
-
-    public LocacaoDTO toDTO(Locacao locacao) {
-        if (locacao == null) return null;
-        return new LocacaoDTO(
-            locacao.getId(),
-            imovelConversaoService.toDTO(locacao.getImovel()),
-            clienteConversaoService.toDTO(locacao.getInquilino()),
             locacao.getAtivo(),
             locacao.getDataFim(),
             locacao.getDataInicio(),

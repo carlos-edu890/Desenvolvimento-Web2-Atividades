@@ -36,9 +36,9 @@ class DtoValidationTest {
 
     @Test
     void aceitaClienteComDadosValidosERejeitaCpfInvalido() {
-        ClienteDTO valido = new ClienteDTO("Maria Silva", "12345678901", "11999999999",
+        ClienteRequest valido = new ClienteRequest("Maria Silva", "12345678901", "11999999999",
                 "maria@example.com", LocalDate.now().minusYears(25));
-        ClienteDTO invalido = new ClienteDTO("Maria Silva", "123", "11999999999",
+        ClienteRequest invalido = new ClienteRequest("Maria Silva", "123", "11999999999",
                 "maria@example.com", LocalDate.now().minusYears(25));
 
         assertTrue(validator.validate(valido).isEmpty());
@@ -58,9 +58,9 @@ class DtoValidationTest {
 
     @Test
     void exigeDadosEValoresValidosParaImovel() {
-        ImovelDTO valido = new ImovelDTO("Apartamento", "Rua Central, 10", "12345-678",
+        ImovelRequest valido = new ImovelRequest("Apartamento", "Rua Central, 10", "12345-678",
                 2, 1, 1, 80, BigDecimal.valueOf(1800), null);
-        ImovelDTO invalido = new ImovelDTO("", "Rua Central, 10", "12345-678",
+        ImovelRequest invalido = new ImovelRequest("", "Rua Central, 10", "12345-678",
                 2, 1, 1, 0, BigDecimal.valueOf(-1), null);
 
         assertTrue(validator.validate(valido).isEmpty());
@@ -81,14 +81,14 @@ class DtoValidationTest {
     @Test
     void validaPeriodoDaLocacao() {
         LocalDate hoje = LocalDate.now();
-        ImovelDTO imovel = new ImovelDTO("Apartamento", "Rua Central, 10", "12345-678",
+        ImovelRequest imovel = new ImovelRequest("Apartamento", "Rua Central, 10", "12345-678",
                 2, 1, 1, 80, BigDecimal.valueOf(1800), null);
-        ClienteDTO cliente = new ClienteDTO("Maria Silva", "12345678901", "11999999999",
+        ClienteRequest cliente = new ClienteRequest("Maria Silva", "12345678901", "11999999999",
                 "maria@example.com", hoje.minusYears(25));
 
-        LocacaoDTO valida = new LocacaoDTO(null, imovel, cliente, true, hoje.plusDays(5),
+        LocacaoRequest valida = new LocacaoRequest(imovel, cliente, true, hoje.plusDays(5),
                 hoje.plusDays(1), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
-        LocacaoDTO invalida = new LocacaoDTO(null, imovel, cliente, true, hoje.plusDays(1),
+        LocacaoRequest invalida = new LocacaoRequest(imovel, cliente, true, hoje.plusDays(1),
                 hoje.plusDays(5), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
 
         assertTrue(validator.validate(valida).isEmpty());

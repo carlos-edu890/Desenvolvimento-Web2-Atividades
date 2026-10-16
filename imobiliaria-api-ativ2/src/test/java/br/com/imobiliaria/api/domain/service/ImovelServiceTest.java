@@ -63,4 +63,31 @@ class ImovelServiceTest {
         assertDoesNotThrow(() -> imovelService.excluir(1));
         verify(imovelRepository).delete(imovel);
     }
+
+    @Test
+    void devePesquisarImoveisComQueryByExample() {
+        br.com.imobiliaria.api.api.dto.request.ImovelFiltroRequest filtro = new br.com.imobiliaria.api.api.dto.request.ImovelFiltroRequest();
+        filtro.setTipoImovel("apartamento");
+        filtro.setDormitorios(2);
+
+        Imovel probe = new Imovel();
+        probe.setTipoImovel("apartamento");
+        probe.setDormitorios(2);
+
+        Imovel imovelEncontrado = new Imovel(1, "Apartamento", "Rua das Flores", "12345-000", 2, 1, 0, 60, BigDecimal.valueOf(1500), null);
+        br.com.imobiliaria.api.api.dto.response.ImovelResponse responseDto = new br.com.imobiliaria.api.api.dto.response.ImovelResponse(
+                1, "Apartamento", "Rua das Flores", "12345-000", 2, 1, 0, 60, BigDecimal.valueOf(1500), null
+        );
+
+        when(imovelConversaoService.toEntity(filtro)).thenReturn(probe);
+        when(imovelRepository.findAll(any(org.springframework.data.domain.Example.class))).thenReturn(List.of(imovelEncontrado));
+        when(imovelConversaoService.toResponseList(List.of(imovelEncontrado))).thenReturn(List.of(responseDto));
+
+        List<br.com.imobiliaria.api.api.dto.response.ImovelResponse> resultado = imovelService.pesquisar(filtro);
+
+        org.junit.jupiter.api.Assertions.assertNotNull(resultado);
+        org.junit.jupiter.api.Assertions.assertEquals(1, resultado.size());
+        org.junit.jupiter.api.Assertions.assertEquals("Apartamento", resultado.get(0).getTipoImovel());
+        verify(imovelRepository).findAll(any(org.springframework.data.domain.Example.class));
+    }
 }
