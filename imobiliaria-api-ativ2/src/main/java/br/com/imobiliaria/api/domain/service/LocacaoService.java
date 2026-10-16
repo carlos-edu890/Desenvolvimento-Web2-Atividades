@@ -52,29 +52,12 @@ public class LocacaoService {
 
     @Transactional
     public LocacaoResponse salvar(LocacaoRequest locacaoRequest) {
-        if (locacaoRequest.getImovel() == null) {
-            throw new IllegalArgumentException("O imóvel da locação é obrigatório.");
-        }
-        if (locacaoRequest.getInquilino() == null) {
-            throw new IllegalArgumentException("O inquilino da locação é obrigatório.");
-        }
-
-        Imovel imovel = imovelService.buscarEntidadePorEndereco(locacaoRequest.getImovel().getEndereco());
-        Cliente inquilino = clienteService.buscarEntidadePorCpf(locacaoRequest.getInquilino().getCpf());
-
-        validarPeriodo(locacaoRequest.getDataInicio(), locacaoRequest.getDataFim());
-
-        boolean ativo = Boolean.TRUE.equals(locacaoRequest.getAtivo());
-        if (ativo) {
-            validarDisponibilidadeImovel(imovel.getId(), locacaoRequest.getDataInicio(), locacaoRequest.getDataFim(), null);
-        }
-
-        BigDecimal valorCalculado = calcularValorTotal(imovel, locacaoRequest.getDataInicio(), locacaoRequest.getDataFim());
+        DadosLocacao dados = prepararDadosLocacao(locacaoRequest, null);
 
         Locacao locacao = locacaoConversaoService.toEntity(locacaoRequest);
-        locacao.setImovel(imovel);
-        locacao.setInquilino(inquilino);
-        locacao.setValorAluguel(valorCalculado);
+        locacao.setImovel(dados.imovel());
+        locacao.setInquilino(dados.inquilino());
+        locacao.setValorAluguel(dados.valorAluguel());
 
         Locacao salva = locacaoRepository.save(locacao);
         return locacaoConversaoService.toResponse(salva);
@@ -83,34 +66,16 @@ public class LocacaoService {
     @Transactional
     public LocacaoResponse atualizar(Integer id, LocacaoRequest locacaoRequest) {
         Locacao locacaoExistente = buscarEntidadePorId(id);
+        DadosLocacao dados = prepararDadosLocacao(locacaoRequest, id);
 
-        if (locacaoRequest.getImovel() == null) {
-            throw new IllegalArgumentException("O imóvel da locação é obrigatório.");
-        }
-        if (locacaoRequest.getInquilino() == null) {
-            throw new IllegalArgumentException("O inquilino da locação é obrigatório.");
-        }
-
-        Imovel imovel = imovelService.buscarEntidadePorEndereco(locacaoRequest.getImovel().getEndereco());
-        Cliente inquilino = clienteService.buscarEntidadePorCpf(locacaoRequest.getInquilino().getCpf());
-
-        validarPeriodo(locacaoRequest.getDataInicio(), locacaoRequest.getDataFim());
-
-        boolean ativo = Boolean.TRUE.equals(locacaoRequest.getAtivo());
-        if (ativo) {
-            validarDisponibilidadeImovel(imovel.getId(), locacaoRequest.getDataInicio(), locacaoRequest.getDataFim(), id);
-        }
-
-        BigDecimal valorCalculado = calcularValorTotal(imovel, locacaoRequest.getDataInicio(), locacaoRequest.getDataFim());
-
-        locacaoExistente.setImovel(imovel);
-        locacaoExistente.setInquilino(inquilino);
+        locacaoExistente.setImovel(dados.imovel());
+        locacaoExistente.setInquilino(dados.inquilino());
         locacaoExistente.setAtivo(locacaoRequest.getAtivo());
         locacaoExistente.setDataFim(locacaoRequest.getDataFim());
         locacaoExistente.setDataInicio(locacaoRequest.getDataInicio());
         locacaoExistente.setDiaVencimento(locacaoRequest.getDiaVencimento());
         locacaoExistente.setPercMulta(locacaoRequest.getPercMulta());
-        locacaoExistente.setValorAluguel(valorCalculado);
+        locacaoExistente.setValorAluguel(dados.valorAluguel());
         locacaoExistente.setObs(locacaoRequest.getObs());
 
         Locacao atualizada = locacaoRepository.save(locacaoExistente);
@@ -149,5 +114,29 @@ public class LocacaoService {
 
     public boolean existeId(Integer id) {
         return locacaoRepository.existsById(id);
+    }
+
+    private DadosLocacao prepararDadosLocacao(LocacaoRequest locacaoRequest, Integer idLocacaoIgnorada) {
+        if (locacaoRequest.getImovel() == null) {
+            throw new IllegalArgumentException("O imóvel da locação é obrigatório.");
+        }
+        if (locacaoRequest.getInquilino() == null) {
+            throw new IllegalArgumentException("O inquilino da locação é obrigatório.");
+        }
+
+        Imovel imovel = imovelService.buscarEntidadePorEndereco(locacaoRequest.getImovel().getEndereco());
+        Cliente inquilino = clienteService.buscarEntidadePorCpf(locacaoRequest.getInquilino().getCpf());
+        validarPeriodo(locacaoRequest.getDataInicio(), locacaoRequest.getDataFim());
+
+        if (Boolean.TRUE.equals(locacaoRequest.getAtivo())) {
+            validarDisponibilidadeImovel(
+                    imovel.getId(), locacaoRequest.getDataInicio(), locacaoRequest.getDataFim(), idLocacaoIgnorada);
+        }
+
+        BigDecimal valorAluguel = calcularValorTotal(imovel, locacaoRequest.getDataInicio(), locacaoRequest.getDataFim());
+        return new DadosLocacao(imovel, inquilino, valorAluguel);
+    }
+
+    private record DadosLocacao(Imovel imovel, Cliente inquilino, BigDecimal valorAluguel) {
     }
 }
