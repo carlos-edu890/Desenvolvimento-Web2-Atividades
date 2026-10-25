@@ -36,7 +36,7 @@ public class Locacao {
     @JoinColumn(name = "id_inquilino")
     private Cliente inquilino;
 
-    private Boolean ativo;
+    private StatusLocacao ativo;
 
     @Column(name = "data_fim")
     private LocalDate dataFim;

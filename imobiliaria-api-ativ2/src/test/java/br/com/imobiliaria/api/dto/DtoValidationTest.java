@@ -14,6 +14,7 @@ import br.com.imobiliaria.api.dto.request.AluguelRequest;
 import br.com.imobiliaria.api.dto.request.ClienteRequest;
 import br.com.imobiliaria.api.dto.request.ImovelRequest;
 import br.com.imobiliaria.api.dto.request.LocacaoRequest;
+import br.com.imobiliaria.domain.model.StatusLocacao;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
@@ -86,9 +87,9 @@ class DtoValidationTest {
         ClienteRequest cliente = new ClienteRequest("Maria Silva", "12345678901", "11999999999",
                 "maria@example.com", hoje.minusYears(25));
 
-        LocacaoRequest valida = new LocacaoRequest(imovel, cliente, true, hoje.plusDays(5),
+        LocacaoRequest valida = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(5),
                 hoje.plusDays(1), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
-        LocacaoRequest invalida = new LocacaoRequest(imovel, cliente, true, hoje.plusDays(1),
+        LocacaoRequest invalida = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(1),
                 hoje.plusDays(5), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
 
         assertTrue(validator.validate(valida).isEmpty());
@@ -104,9 +105,9 @@ class DtoValidationTest {
         ClienteRequest cliente = new ClienteRequest("Maria Silva", "12345678901", "11999999999",
                 "maria@example.com", hoje.minusYears(25));
 
-        LocacaoRequest valida = new LocacaoRequest(imovel, cliente, true, hoje.plusDays(5),
+        LocacaoRequest valida = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(5),
                 hoje.plusDays(1), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
-        LocacaoRequest invalida = new LocacaoRequest(imovel, cliente, true, hoje.plusDays(1),
+        LocacaoRequest invalida = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(1),
                 hoje.plusDays(5), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
 
         assertTrue(validator.validate(valida).isEmpty());

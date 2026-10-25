@@ -29,6 +29,7 @@ import br.com.imobiliaria.domain.exception.PeriodoInvalidoException;
 import br.com.imobiliaria.domain.model.Cliente;
 import br.com.imobiliaria.domain.model.Imovel;
 import br.com.imobiliaria.domain.model.Locacao;
+import br.com.imobiliaria.domain.model.StatusLocacao;
 import br.com.imobiliaria.domain.repository.LocacaoRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -85,7 +86,7 @@ class LocacaoServiceTest {
         LocacaoRequest request = new LocacaoRequest(
             imovelRequest,
             clienteRequest,
-            true,
+            StatusLocacao.ATIVO,
             dataFim,
             dataInicio,
             10,
@@ -95,7 +96,7 @@ class LocacaoServiceTest {
         );
 
         Locacao entity = new Locacao();
-        LocacaoResponse response = new LocacaoResponse(1, null, null, true, dataFim, dataInicio, 10, BigDecimal.ZERO, BigDecimal.valueOf(1500), null);
+        LocacaoResponse response = new LocacaoResponse(1, null, null, StatusLocacao.ATIVO, dataFim, dataInicio, 10, BigDecimal.ZERO, BigDecimal.valueOf(1500), null);
 
         when(imovelService.buscarEntidadePorEndereco("Rua das Flores, 123")).thenReturn(imovel);
         when(clienteService.buscarEntidadePorCpf("12345678901")).thenReturn(inquilino);
@@ -138,7 +139,7 @@ class LocacaoServiceTest {
         LocacaoRequest request = new LocacaoRequest(
             imovelRequest,
             clienteRequest,
-            true,
+            StatusLocacao.ATIVO,
             dataFim,
             dataInicio,
             10,
@@ -182,7 +183,7 @@ class LocacaoServiceTest {
         LocacaoRequest request = new LocacaoRequest(
             imovelRequest,
             clienteRequest,
-            true,
+            StatusLocacao.ATIVO,
             dataFim,
             dataInicio,
             10,

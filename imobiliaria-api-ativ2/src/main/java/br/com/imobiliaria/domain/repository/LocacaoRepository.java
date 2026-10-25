@@ -14,7 +14,7 @@ public interface LocacaoRepository extends JpaRepository<Locacao, Integer> {
     @Query("""
         SELECT l FROM Locacao l
         WHERE l.imovel.id = :imovelId
-          AND l.ativo = true
+          AND l.ativo = :ativo
           AND (:ignorarId IS NULL OR l.id <> :ignorarId)
           AND l.dataInicio <= :dataFim
           AND l.dataFim >= :dataInicio
@@ -29,7 +29,7 @@ public interface LocacaoRepository extends JpaRepository<Locacao, Integer> {
     @Query("""
         SELECT l FROM Locacao l
         WHERE l.imovel.id = :imovelId
-          AND (l.ativo = true OR l.dataFim >= :dataAtual)
+          AND (l.ativo = :ativo OR l.dataFim >= :dataAtual)
     """)
     List<Locacao> findAtivasOuFuturasPorImovel(
         @Param("imovelId") Integer imovelId,

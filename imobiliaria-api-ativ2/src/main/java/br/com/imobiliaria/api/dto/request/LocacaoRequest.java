@@ -3,6 +3,7 @@ package br.com.imobiliaria.api.dto.request;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import br.com.imobiliaria.domain.model.StatusLocacao;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMin;
@@ -22,7 +23,7 @@ public record LocacaoRequest(
     ClienteRequest inquilino,
 
     @NotNull
-    Boolean ativo,
+    StatusLocacao ativo,
 
     @FutureOrPresent
     LocalDate dataFim,
