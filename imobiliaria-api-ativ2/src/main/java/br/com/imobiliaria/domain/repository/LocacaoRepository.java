@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import br.com.imobiliaria.domain.model.Locacao;
+import br.com.imobiliaria.domain.model.StatusLocacao;
 
 public interface LocacaoRepository extends JpaRepository<Locacao, Integer> {
 
@@ -21,6 +22,7 @@ public interface LocacaoRepository extends JpaRepository<Locacao, Integer> {
     """)
     List<Locacao> findConflitantes(
         @Param("imovelId") Integer imovelId,
+        @Param ("ativo") StatusLocacao ativo,
         @Param("dataInicio") LocalDate dataInicio,
         @Param("dataFim") LocalDate dataFim,
         @Param("ignorarId") Integer ignorarId

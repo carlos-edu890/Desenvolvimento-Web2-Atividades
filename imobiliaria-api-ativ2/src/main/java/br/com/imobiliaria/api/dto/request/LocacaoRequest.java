@@ -40,14 +40,10 @@ public record LocacaoRequest(
     @DecimalMin("0.0")
     BigDecimal percMulta,
 
-    @NotNull
-    @DecimalMin("0.0")
-    BigDecimal valorAluguel,
-
     String obs
 ) {
-    @AssertTrue(message = "A data de fim deve ser igual ou posterior à data de início.")
+    @AssertTrue(message = "A data de fim deve ser posterior à data de início.")
     public boolean isPeriodoValido() {
-        return dataFim == null || dataInicio == null || !dataFim.isBefore(dataInicio);
+        return dataFim == null || dataInicio == null || dataFim.isAfter(dataInicio);
     }
 }

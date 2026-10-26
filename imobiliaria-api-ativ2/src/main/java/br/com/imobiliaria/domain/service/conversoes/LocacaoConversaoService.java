@@ -29,7 +29,7 @@ public class LocacaoConversaoService {
         locacao.setDataInicio(request.dataInicio());
         locacao.setDiaVencimento(request.diaVencimento());
         locacao.setPercMulta(request.percMulta());
-        locacao.setValorAluguel(request.valorAluguel());
+        //locacao.setValorAluguel(request.valorAluguel());
         locacao.setObs(request.obs());
         return locacao;
     }
@@ -55,6 +55,8 @@ public class LocacaoConversaoService {
         return locacoes.stream().map(this::toResponse).collect(Collectors.toList());
     }
 
+
+    /* 
     public LocacaoRequest toRequest(Locacao locacao) {
         if (locacao == null) return null;
         return new LocacaoRequest(
@@ -68,5 +70,5 @@ public class LocacaoConversaoService {
             locacao.getValorAluguel(),
             locacao.getObs()
         );
-    }
+    } */
 }

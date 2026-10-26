@@ -88,12 +88,16 @@ class DtoValidationTest {
                 "maria@example.com", hoje.minusYears(25));
 
         LocacaoRequest valida = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(5),
-                hoje.plusDays(1), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
+                hoje.plusDays(1), 10, BigDecimal.ZERO, null);
         LocacaoRequest invalida = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(1),
-                hoje.plusDays(5), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
+                hoje.plusDays(5), 10, BigDecimal.ZERO, null);
+        LocacaoRequest datasIguais = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(1),
+                hoje.plusDays(1), 10, BigDecimal.ZERO, null);
 
         assertTrue(validator.validate(valida).isEmpty());
         assertTrue(validator.validate(invalida).stream()
+                .anyMatch(violacao -> violacao.getPropertyPath().toString().equals("periodoValido")));
+        assertTrue(validator.validate(datasIguais).stream()
                 .anyMatch(violacao -> violacao.getPropertyPath().toString().equals("periodoValido")));
     }
 
@@ -106,9 +110,9 @@ class DtoValidationTest {
                 "maria@example.com", hoje.minusYears(25));
 
         LocacaoRequest valida = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(5),
-                hoje.plusDays(1), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
+                hoje.plusDays(1), 10, BigDecimal.ZERO, null);
         LocacaoRequest invalida = new LocacaoRequest(imovel, cliente, StatusLocacao.ATIVO, hoje.plusDays(1),
-                hoje.plusDays(5), 10, BigDecimal.ZERO, BigDecimal.valueOf(1800), null);
+                hoje.plusDays(5), 10, BigDecimal.ZERO, null);
 
         assertTrue(validator.validate(valida).isEmpty());
         assertTrue(validator.validate(invalida).stream()

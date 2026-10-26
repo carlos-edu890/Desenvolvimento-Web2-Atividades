@@ -17,6 +17,7 @@ import br.com.imobiliaria.domain.exception.PeriodoInvalidoException;
 import br.com.imobiliaria.domain.model.Cliente;
 import br.com.imobiliaria.domain.model.Imovel;
 import br.com.imobiliaria.domain.model.Locacao;
+import br.com.imobiliaria.domain.model.StatusLocacao;
 import br.com.imobiliaria.domain.repository.LocacaoRepository;
 
 @Service
@@ -87,8 +88,8 @@ public class LocacaoService {
         locacaoRepository.delete(buscarEntidadePorId(id));
     }
 
-    public void validarDisponibilidadeImovel(Integer imovelId, LocalDate dataInicio, LocalDate dataFim, Integer ignorarId) {
-        List<Locacao> conflitantes = locacaoRepository.findConflitantes(imovelId, dataInicio, dataFim, ignorarId);
+    public void validarDisponibilidadeImovel(Integer imovelId, StatusLocacao ativo, LocalDate dataInicio, LocalDate dataFim, Integer ignorarId) {
+        List<Locacao> conflitantes = locacaoRepository.findConflitantes(imovelId, ativo, dataInicio, dataFim, ignorarId);
         if (!conflitantes.isEmpty()) {
             throw new ConflitoLocacaoException("Já existe locação confirmada para este imóvel no período informado ("
                     + dataInicio + " até " + dataFim + ").");
@@ -128,9 +129,9 @@ public class LocacaoService {
         Cliente inquilino = clienteService.buscarEntidadePorCpf(locacaoRequest.inquilino().cpf());
         validarPeriodo(locacaoRequest.dataInicio(), locacaoRequest.dataFim());
 
-        if (Boolean.TRUE.equals(locacaoRequest.ativo())) {
+        if (StatusLocacao.ATIVO.equals(locacaoRequest.ativo())) {
             validarDisponibilidadeImovel(
-                    imovel.getId(), locacaoRequest.dataInicio(), locacaoRequest.dataFim(), idLocacaoIgnorada);
+                    imovel.getId(), locacaoRequest.ativo(), locacaoRequest.dataInicio(), locacaoRequest.dataFim(), idLocacaoIgnorada);
         }
 
         BigDecimal valorAluguel = calcularValorTotal(imovel, locacaoRequest.dataInicio(), locacaoRequest.dataFim());

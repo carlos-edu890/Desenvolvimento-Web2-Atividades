@@ -91,7 +91,6 @@ class LocacaoServiceTest {
             dataInicio,
             10,
             BigDecimal.ZERO,
-            BigDecimal.valueOf(9999),
             null
         );
 
@@ -100,7 +99,7 @@ class LocacaoServiceTest {
 
         when(imovelService.buscarEntidadePorEndereco("Rua das Flores, 123")).thenReturn(imovel);
         when(clienteService.buscarEntidadePorCpf("12345678901")).thenReturn(inquilino);
-        when(locacaoRepository.findConflitantes(1, dataInicio, dataFim, null)).thenReturn(Collections.emptyList());
+        when(locacaoRepository.findConflitantes(1, StatusLocacao.ATIVO, dataInicio, dataFim, null)).thenReturn(Collections.emptyList());
         when(locacaoMapperAdapter.toEntity(request)).thenReturn(entity);
         when(locacaoRepository.save(entity)).thenReturn(entity);
         when(locacaoMapperAdapter.toResponse(entity)).thenReturn(response);
@@ -144,13 +143,12 @@ class LocacaoServiceTest {
             dataInicio,
             10,
             BigDecimal.ZERO,
-            BigDecimal.valueOf(100),
             null
         );
 
         when(imovelService.buscarEntidadePorEndereco("Rua das Flores, 123")).thenReturn(imovel);
         when(clienteService.buscarEntidadePorCpf("12345678901")).thenReturn(inquilino);
-        when(locacaoRepository.findConflitantes(1, dataInicio, dataFim, null)).thenReturn(List.of(new Locacao()));
+        when(locacaoRepository.findConflitantes(1, StatusLocacao.ATIVO, dataInicio, dataFim, null)).thenReturn(List.of(new Locacao()));
 
         assertThrows(ConflitoLocacaoException.class, () -> locacaoService.salvar(request));
         verify(locacaoRepository, never()).save(any());
@@ -188,7 +186,6 @@ class LocacaoServiceTest {
             dataInicio,
             10,
             BigDecimal.ZERO,
-            BigDecimal.valueOf(100),
             null
         );
 
