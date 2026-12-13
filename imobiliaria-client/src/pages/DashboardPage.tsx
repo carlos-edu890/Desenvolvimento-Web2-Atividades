@@ -47,7 +47,9 @@ export function DashboardPage() {
           setStats({
             imoveis: imoveis.length,
             clientes: clientesCount,
-            locacoesAtivas: locacoes.filter((l) => l.ativo === 'ATIVO').length,
+            locacoesAtivas: locacoes.filter(
+              (l) => String(l.ativo).toUpperCase() === 'ATIVO'
+            ).length,
             usuarios: usuariosCount,
           });
         }

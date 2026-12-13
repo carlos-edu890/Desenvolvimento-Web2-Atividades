@@ -1,7 +1,7 @@
 import type { StatusLocacao } from '../types';
 
-export function StatusBadge({ status }: { status: StatusLocacao }) {
-  const isAtivo = status === 'ATIVO';
+export function StatusBadge({ status }: { status: StatusLocacao | string }) {
+  const isAtivo = String(status).toUpperCase() === 'ATIVO';
   return (
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
@@ -10,7 +10,7 @@ export function StatusBadge({ status }: { status: StatusLocacao }) {
           : 'bg-slate-100 text-slate-700'
       }`}
     >
-      {status}
+      {isAtivo ? 'ATIVO' : 'INATIVO'}
     </span>
   );
 }

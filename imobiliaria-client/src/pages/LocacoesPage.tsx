@@ -92,7 +92,9 @@ export function LocacoesPage() {
     setEditingId(loc.id);
     setSelectedImovelId(loc.imovel.id);
     setSelectedClienteId(loc.inquilino.id);
-    setAtivo(loc.ativo);
+    setAtivo(
+      String(loc.ativo).toUpperCase() === 'ATIVO' ? 'ATIVO' : 'INATIVO'
+    );
     setDataInicio(loc.dataInicio);
     setDataFim(loc.dataFim);
     setDiaVencimento(loc.diaVencimento);
