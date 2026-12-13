@@ -35,6 +35,7 @@ public interface LocacaoRepository extends JpaRepository<Locacao, Integer> {
     """)
     List<Locacao> findAtivasOuFuturasPorImovel(
         @Param("imovelId") Integer imovelId,
+        @Param("ativo") StatusLocacao ativo,
         @Param("dataAtual") LocalDate dataAtual
     );
 }

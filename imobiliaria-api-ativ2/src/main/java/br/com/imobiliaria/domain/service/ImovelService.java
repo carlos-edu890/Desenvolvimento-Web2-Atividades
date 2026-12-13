@@ -17,6 +17,7 @@ import br.com.imobiliaria.domain.exception.EntidadeNaoEncontradaException;
 import br.com.imobiliaria.domain.exception.ImovelPossuiLocacoesException;
 import br.com.imobiliaria.domain.model.Imovel;
 import br.com.imobiliaria.domain.model.Locacao;
+import br.com.imobiliaria.domain.model.StatusLocacao;
 import br.com.imobiliaria.domain.repository.ImovelRepository;
 import br.com.imobiliaria.domain.repository.LocacaoRepository;
 
@@ -106,7 +107,7 @@ public class ImovelService {
     @Transactional
     public void excluir(Integer id) {
         Imovel imovel = buscarEntidadePorId(id);
-        List<Locacao> ativasOuFuturas = locacaoRepository.findAtivasOuFuturasPorImovel(imovel.getId(), LocalDate.now());
+        List<Locacao> ativasOuFuturas = locacaoRepository.findAtivasOuFuturasPorImovel(imovel.getId(), StatusLocacao.ATIVO, LocalDate.now());
         if (!ativasOuFuturas.isEmpty()) {
             throw new ImovelPossuiLocacoesException(
                 "Não é permitido excluir o imóvel de id " + id + ", pois ele possui locações ativas ou futuras cadastradas."
