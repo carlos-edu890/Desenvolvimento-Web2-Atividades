@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.imobiliaria.api.dto.request.AtualizarPerfisRequest;
+import br.com.imobiliaria.api.dto.request.ClienteRequest;
 import br.com.imobiliaria.api.dto.request.UsuarioAdminRequest;
 import br.com.imobiliaria.api.dto.request.UsuarioCadastroPublicoRequest;
 import br.com.imobiliaria.api.dto.response.UsuarioResponse;
@@ -79,7 +80,7 @@ public class UsuarioService {
 
         if (request.clienteId() != null) {
             Cliente cliente = clienteRepository.findById(request.clienteId()).orElseThrow(() ->
-                    new EntidadeNaoEncontradaException("Cliente de id " + request.clienteId() + " não foi encontrado."));
+                new EntidadeNaoEncontradaException("Cliente de id " + request.clienteId() + " não foi encontrado."));
             usuario.setCliente(cliente);
         }
 
@@ -101,11 +102,14 @@ public class UsuarioService {
         Perfil perfilCliente = perfilService.buscarOuCriar("CLIENTE");
         usuario.setPerfis(new HashSet<>(Set.of(perfilCliente)));
 
-        if (request.clienteId() != null) {
-            Cliente cliente = clienteRepository.findById(request.clienteId()).orElseThrow(() ->
-                    new EntidadeNaoEncontradaException("Cliente de id " + request.clienteId() + " não foi encontrado."));
-            usuario.setCliente(cliente);
-        }
+        ClienteRequest dadosCliente = request.cliente();
+        Cliente cliente = new Cliente();
+        cliente.setNomeCliente(dadosCliente.nomeCliente());
+        cliente.setCpf(dadosCliente.cpf());
+        cliente.setTelefone(dadosCliente.telefone());
+        cliente.setEmail(dadosCliente.email());
+        cliente.setDtNascimento(dadosCliente.dtNascimento());
+        usuario.setCliente(clienteRepository.save(cliente));
 
         Usuario salvo = usuarioRepository.save(usuario);
         return toResponse(salvo);

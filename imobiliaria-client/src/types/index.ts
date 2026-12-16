@@ -17,7 +17,7 @@ export interface UsuarioResponse {
 export interface UsuarioCadastroPublicoRequest {
   login: string;
   senha: string;
-  clienteId?: number | null;
+  cliente: Omit<ClienteRequest, 'dtNascimento'> & { dtNascimento: string | null };
 }
 
 export interface UsuarioAdminRequest {

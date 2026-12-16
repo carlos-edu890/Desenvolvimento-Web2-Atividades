@@ -3,13 +3,22 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Building2 } from 'lucide-react';
 import { registerPublicUser } from '../api/authService';
 import { extractApiErrorMessage } from '../api/client';
-import { validateUsuario } from '../utils/validators';
+import { validateCliente, validateUsuario } from '../utils/validators';
 import { Alert } from '../components/Alert';
+import type { ClienteRequest } from '../types';
+
+const EMPTY_CLIENTE: ClienteRequest = {
+  nomeCliente: '',
+  cpf: '',
+  telefone: '',
+  email: '',
+  dtNascimento: '',
+};
 
 export function RegisterPage() {
   const [login, setLogin] = useState('');
   const [senha, setSenha] = useState('');
-  const [clienteId, setClienteId] = useState('');
+  const [cliente, setCliente] = useState<ClienteRequest>(EMPTY_CLIENTE);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -23,10 +32,10 @@ export function RegisterPage() {
     const payload = {
       login: login.trim(),
       senha,
-      clienteId: clienteId ? Number(clienteId) : null,
+      cliente: { ...cliente, dtNascimento: cliente.dtNascimento || null },
     };
 
-    const validationError = validateUsuario(payload);
+    const validationError = validateUsuario(payload) ?? validateCliente(cliente);
     if (validationError) {
       setError(validationError);
       return;
@@ -51,9 +60,9 @@ export function RegisterPage() {
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-white">
             <Building2 className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Cadastro de Usuário</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Cadastro de Cliente</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Endpoint público: POST /usuarios/cadastrar (Perfil CLIENTE)
+            Crie seu acesso e informe seus dados cadastrais.
           </p>
         </div>
 
@@ -69,6 +78,67 @@ export function RegisterPage() {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Nome completo</label>
+            <input
+              type="text"
+              required
+              maxLength={255}
+              value={cliente.nomeCliente}
+              onChange={(e) => setCliente({ ...cliente, nomeCliente: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">CPF (11 dígitos)</label>
+            <input
+              type="text"
+              required
+              inputMode="numeric"
+              maxLength={11}
+              value={cliente.cpf}
+              onChange={(e) => setCliente({ ...cliente, cpf: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Telefone</label>
+            <input
+              type="tel"
+              required
+              maxLength={12}
+              value={cliente.telefone}
+              onChange={(e) => setCliente({ ...cliente, telefone: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">E-mail</label>
+            <input
+              type="email"
+              required
+              maxLength={100}
+              value={cliente.email}
+              onChange={(e) => setCliente({ ...cliente, email: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">
+              Data de nascimento (opcional)
+            </label>
+            <input
+              type="date"
+              value={cliente.dtNascimento}
+              onChange={(e) => setCliente({ ...cliente, dtNascimento: e.target.value })}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
+            />
+          </div>
+
           <div>
             <label className="mb-1 block text-sm font-medium text-slate-700">
               Login (3 a 50 caracteres)
@@ -94,20 +164,6 @@ export function RegisterPage() {
               minLength={4}
               value={senha}
               onChange={(e) => setSenha(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              ID do Cliente vinculado (opcional)
-            </label>
-            <input
-              type="number"
-              min={1}
-              value={clienteId}
-              onChange={(e) => setClienteId(e.target.value)}
-              placeholder="Ex: 1"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none"
             />
           </div>

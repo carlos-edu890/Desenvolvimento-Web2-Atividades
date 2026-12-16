@@ -59,7 +59,7 @@ export function validateLocacao(data: Partial<LocacaoRequest>): string | null {
   return null;
 }
 
-export function validateUsuario(data: UsuarioCadastroPublicoRequest): string | null {
+export function validateUsuario(data: Pick<UsuarioCadastroPublicoRequest, 'login' | 'senha'>): string | null {
   if (!data.login.trim() || data.login.trim().length < 3 || data.login.trim().length > 50) {
     return 'Login deve ter entre 3 e 50 caracteres.';
   }

@@ -27,6 +27,7 @@ import br.com.imobiliaria.api.mapper.ImovelMapperAdapter;
 import br.com.imobiliaria.domain.exception.ImovelPossuiLocacoesException;
 import br.com.imobiliaria.domain.model.Imovel;
 import br.com.imobiliaria.domain.model.Locacao;
+import br.com.imobiliaria.domain.model.StatusLocacao;
 import br.com.imobiliaria.domain.repository.ImovelRepository;
 import br.com.imobiliaria.domain.repository.LocacaoRepository;
 
@@ -49,7 +50,7 @@ class ImovelServiceTest {
     void deveImpedirExclusaoDeImovelComLocacoesAtivasOuFuturas() {
         Imovel imovel = new Imovel(1, "Casa", "Rua A", "12345-000", 2, 1, 0, 80, BigDecimal.valueOf(100), null);
         when(imovelRepository.findById(1)).thenReturn(Optional.of(imovel));
-        when(locacaoRepository.findAtivasOuFuturasPorImovel(eq(1), any(LocalDate.class)))
+        when(locacaoRepository.findAtivasOuFuturasPorImovel(eq(1), eq(StatusLocacao.ATIVO), any(LocalDate.class)))
                 .thenReturn(List.of(new Locacao()));
 
         assertThrows(ImovelPossuiLocacoesException.class, () -> imovelService.excluir(1));
@@ -60,7 +61,7 @@ class ImovelServiceTest {
     void devePermitirExclusaoDeImovelSemLocacoesAtivasOuFuturas() {
         Imovel imovel = new Imovel(1, "Casa", "Rua A", "12345-000", 2, 1, 0, 80, BigDecimal.valueOf(100), null);
         when(imovelRepository.findById(1)).thenReturn(Optional.of(imovel));
-        when(locacaoRepository.findAtivasOuFuturasPorImovel(eq(1), any(LocalDate.class)))
+        when(locacaoRepository.findAtivasOuFuturasPorImovel(eq(1), eq(StatusLocacao.ATIVO), any(LocalDate.class)))
                 .thenReturn(Collections.emptyList());
 
         assertDoesNotThrow(() -> imovelService.excluir(1));
@@ -91,7 +92,8 @@ class ImovelServiceTest {
         );
 
         when(imovelMapperAdapter.toEntity(filtro)).thenReturn(probe);
-        when(imovelRepository.findAll(any(Example.class))).thenReturn(List.of(imovelEncontrado));
+        when(imovelRepository.findAll(org.mockito.ArgumentMatchers.<Example<Imovel>>any()))
+            .thenReturn(List.of(imovelEncontrado));
         when(imovelMapperAdapter.toResponseList(List.of(imovelEncontrado))).thenReturn(List.of(responseDto));
 
         List<ImovelResponse> resultado = imovelService.pesquisar(filtro);
@@ -99,6 +101,6 @@ class ImovelServiceTest {
         org.junit.jupiter.api.Assertions.assertNotNull(resultado);
         org.junit.jupiter.api.Assertions.assertEquals(1, resultado.size());
         org.junit.jupiter.api.Assertions.assertEquals("Apartamento", resultado.get(0).tipoImovel());
-        verify(imovelRepository).findAll(any(Example.class));
+        verify(imovelRepository).findAll(org.mockito.ArgumentMatchers.<Example<Imovel>>any());
     }
 }

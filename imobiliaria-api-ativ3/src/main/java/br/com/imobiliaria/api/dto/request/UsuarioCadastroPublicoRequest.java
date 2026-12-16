@@ -1,6 +1,8 @@
 package br.com.imobiliaria.api.dto.request;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record UsuarioCadastroPublicoRequest(
@@ -12,7 +14,9 @@ public record UsuarioCadastroPublicoRequest(
     @Size(min = 4, message = "Senha deve ter no mínimo 4 caracteres")
     String senha,
 
-    Integer clienteId
+    @NotNull(message = "Dados do cliente são obrigatórios")
+    @Valid
+    ClienteRequest cliente
 ) {
 }
 
